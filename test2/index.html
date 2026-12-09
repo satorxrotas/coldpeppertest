@@ -126,6 +126,8 @@
     .wbody h2 { font-size: 16px; margin-bottom: 6px; }
     .wbody p { margin-bottom: 8px; }
     .wbody .row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .wbody.frame, .bb-body.frame { padding: 0; overflow: hidden; background: #000; }
+    .wbody iframe, .bb-body iframe { width: 100%; height: 100%; border: 0; display: block; }
     .wstatus { padding: 2px 8px 4px; font-size: 11px; color: #333; }
 
     /* taskbar */
@@ -273,8 +275,7 @@ const SESSION_KEY = 'cp_test2_ok';
 const APPS = [
   { id: 'computer', name: 'My Computer', img: null,
     html: '<h2>My Computer</h2><p>Cold Peppers OS · build 0.1</p><p>This is the base model. Icons and window content are placeholders — custom artwork comes next.</p>' },
-  { id: 'fit', name: 'Fit Builder', img: null, href: '../test/',
-    html: '<h2>Fit Builder</h2><p>Mix headwear, tops and shorts on the 3D character.</p>' },
+  { id: 'fit', name: 'Fit Builder', img: null, frame: '../test/', size: [940, 640] },   // frame: opens that page inside the window
   { id: 'lookbook', name: 'Lookbook', img: null,
     html: '<h2>Lookbook</h2><p>Photos and campaign images will live here.</p>' },
   { id: 'shop', name: 'Shop', img: null,
@@ -368,14 +369,15 @@ function toggleStart(force) {
 function openWindow(app) {
   const have = wins.get(app.id);
   if (have) { have.el.classList.remove('min'); focusWin(app.id); return; }
-  const wall = $('#wall'), n = wins.size, W = Math.min(440, wall.clientWidth - 20), H = Math.min(320, wall.clientHeight - 20);
+  const wall = $('#wall'), n = wins.size, sz = app.size || [440, 320], W = Math.min(sz[0], wall.clientWidth - 20), H = Math.min(sz[1], wall.clientHeight - 20);
+  const content = app.frame ? `<iframe src="${app.frame}" title="${app.name}" allow="fullscreen"></iframe>` : app.html;
   const el = document.createElement('div'); el.className = 'win';
-  el.style.cssText = `width:${W}px;height:${H}px;left:${Math.max(10, 130 + n * 28)}px;top:${Math.max(10, 40 + n * 28)}px`;
+  el.style.cssText = `width:${W}px;height:${H}px;left:${Math.max(10, 110 + n * 28)}px;top:${Math.max(10, 20 + n * 28)}px`;
   el.innerHTML = `
     <div class="titlebar"><span class="t-ico">${art(app)}</span><span class="t-name">${app.name}</span>
       <button class="wb min" title="Minimize">_</button><button class="wb max" title="Maximize">□</button><button class="wb close" title="Close">×</button></div>
     <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
-    <div class="wbody">${app.html}</div>
+    <div class="wbody${app.frame ? ' frame' : ''}">${content}</div>
     <div class="wstatus">${app.name}</div>`;
   $('#windows').appendChild(el);
   const btn = document.createElement('button'); btn.className = 'tbtn';
@@ -432,7 +434,7 @@ function buildPhone() {
 function openPhone(app) {
   const s = document.createElement('div'); s.className = 'bb-app';
   s.innerHTML = `<div class="bb-title"><span class="t-ico">${art(app)}</span>${app.name}</div>
-    <div class="bb-body">${app.html}</div>
+    <div class="bb-body${app.frame ? ' frame' : ''}">${app.frame ? `<iframe src="${app.frame}" title="${app.name}" allow="fullscreen"></iframe>` : app.html}</div>
     <div class="bb-keys"><button class="key" data-k="back">Back</button><span class="ball"></span><button class="key" data-k="home">Home</button></div>`;
   $('#phone').appendChild(s);
   s.querySelectorAll('.key').forEach(k => k.addEventListener('click', () => s.remove()));
