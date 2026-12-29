@@ -313,17 +313,6 @@
 
   <div id="loading"><span>Loading</span><div class="bar"><i id="loading-bar"></i></div></div>
 
-  <!-- Password gate -->
-  <div id="gate">
-    <img src="../ColdPepperLogo_blk_01.png" alt="ColdPepper" />
-    <form id="gate-form" autocomplete="off">
-      <input id="gate-input" type="password" placeholder="Password" autocomplete="off"
-             autocapitalize="off" autocorrect="off" spellcheck="false" autofocus />
-      <button type="submit">Enter</button>
-      <div id="gate-error" role="alert"></div>
-    </form>
-  </div>
-
   <script type="importmap">
     {
       "imports": {
@@ -378,50 +367,12 @@
       },
     ];
 
-    /* ── Password gate ──
-       Stores a SHA-256 hash, not the plain password. This is a casual
-       front-door gate only: the site is static, so anyone who knows the
-       file URLs can still fetch them directly. */
-    const PW_HASH = '29b23a85b39eb5867e69f9c18a7640ca0634a237d1a1a4c946f56c2aa7f8416f';
-    const SESSION_KEY = 'cpc_test_unlocked';
-
-    async function sha256Hex(str) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    const gateForm = document.getElementById('gate-form');
-    const gateInput = document.getElementById('gate-input');
-    const gateError = document.getElementById('gate-error');
-    let appStarted = false;
-
-    function unlock() {
-      document.body.classList.add('unlocked');
-      try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
-      if (!appStarted) { appStarted = true; startApp(); }
-    }
-
-    gateForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!(window.crypto && crypto.subtle)) {
-        gateError.textContent = 'Open this page over https';
-        return;
-      }
-      const hash = await sha256Hex(gateInput.value.trim());
-      if (hash === PW_HASH) {
-        gateError.textContent = '';
-        unlock();
-      } else {
-        gateError.textContent = 'Wrong password';
-        gateInput.value = '';
-        gateForm.classList.remove('shake'); void gateForm.offsetWidth; gateForm.classList.add('shake');
-      }
-    });
-
-    try { if (sessionStorage.getItem(SESSION_KEY) === '1') unlock(); } catch (e) {}
+    /* No password: the page starts straight away. */
+    document.body.classList.add('unlocked');
+    setTimeout(() => startApp(), 0);
 
     /* ════════════════════════════════════════════════════════════════
-       APP — only starts after the gate is cleared
+       APP
        ════════════════════════════════════════════════════════════════ */
     async function startApp() {
       const ASSET_BASE = new URL('../', document.baseURI);   // site root
